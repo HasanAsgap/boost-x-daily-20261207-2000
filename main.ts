@@ -49,4 +49,13 @@ for (const entry of readdirSync(outDir)) {
   rmSync(join(outDir, entry), { recursive: true, force: true });
 }
 writeFileSync(join(outDir, "POSTS.json"), raw, "utf8");
-console.log(`wrote ${posts.length} post addresses to ${outDir}/POSTS.json`);
+// Read the copy back and compare it against the source bytes. A silent
+// partial write would hand the house a corrupted list, so any difference
+// fails loudly instead of passing with exit code 0.
+const writtenBack = readFileSync(join(outDir, "POSTS.json"), "utf8");
+if (writtenBack !== raw) {
+  throw new Error("POSTS.json in output differs from source after write");
+}
+console.log(
+  `wrote and verified ${posts.length} post addresses to ${outDir}/POSTS.json`,
+);
